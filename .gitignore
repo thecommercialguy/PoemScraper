@@ -7,6 +7,7 @@ low_freq_*
 high_freq_*
 missed_words*
 output*
+ouput*
 poet_objs*
 poetSamples.json
 poemSamples.json
@@ -17,3 +18,5 @@ word_obj*
 screenshot.png
 poets_new.json
 images/
+h.json
+hb.json

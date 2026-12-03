@@ -2880,13 +2880,13 @@ async def get_word_objs_from_file(freq_objs):
     print(low_freq_words)
 
 
-    with open('high_freq_words_testti.json', 'a', encoding='utf-8') as f:
+    with open('high_freq_words_testtii.json', 'a', encoding='utf-8') as f:
         json.dump(high_freq_words, f, ensure_ascii=False, indent=2)
 
-    with open('low_freq_words_testti.json', 'a', encoding='utf-8') as f:
+    with open('low_freq_words_testtii.json', 'a', encoding='utf-8') as f:
         json.dump(low_freq_words, f, ensure_ascii=False, indent=2)
 
-    with open('missed_words_testti.json', 'a', encoding='utf-8') as ff:
+    with open('missed_words_testtii.json', 'a', encoding='utf-8') as ff:
         json.dump(missed_words, ff, ensure_ascii=False, indent=2)
 
 def remove_definition_reference(definition: str):
@@ -2929,13 +2929,15 @@ async def get_word_objs_from_file_entry():
 
     with open("word_freq_test.json", "r", encoding='utf-8') as f:
         freq_objs = json.load(f)
-
+    freq_objs = freq_objs[18250 + 23250:]
+    # 18250 + 23250 : 23500
     # await get_word_objs_from_file()
     # return
     l = 0
     r = 250
     end = len(freq_objs)
     print(end, 'this many')
+
     while r < end:
         print('--Curr iter--:', '[', l, ':', r, ']')
         await get_word_objs_from_file(freq_objs[l:r])

@@ -22,13 +22,13 @@ from selenium.webdriver.common.action_chains import ActionChains
 from concurrent.futures import ThreadPoolExecutor
 
 webster_sem = asyncio.Semaphore(10)
-dictionary_sem = asyncio.Semaphore(25)
-datamuse_sem = asyncio.Semaphore(25)
-wiktionary_sem = asyncio.Semaphore(25)
-dash_sem = asyncio.Semaphore(25)
-wiktionary_extra_sem = asyncio.Semaphore(25)
-accent_sem = asyncio.Semaphore(25)
-ed_sem = asyncio.Semaphore(25)
+dictionary_sem = asyncio.Semaphore(15)
+datamuse_sem = asyncio.Semaphore(15)
+wiktionary_sem = asyncio.Semaphore(15)
+dash_sem = asyncio.Semaphore(15)
+wiktionary_extra_sem = asyncio.Semaphore(15)
+accent_sem = asyncio.Semaphore(15)
+ed_sem = asyncio.Semaphore(15)
 
 mispelled_text = "The word you've entered isn't in the dictionary. Click on a spelling suggestion below or try again using the search bar above."
 
@@ -1119,7 +1119,7 @@ async def fetch_datamuse_retries(word_obj, session):
         async with session.get(url, timeout=timeout) as response:
             
             # print(response.status)
-            if response.status < 200 or response.status < 299: 
+            if response.status >= 300: 
                 await asyncio.sleep(45)
                 continue
             return await response.json()
@@ -1186,7 +1186,7 @@ async def get_definitions_datamuse(word_obj, session, sem):
             if response.status == 403:
                 word_obj['error'] = 403
                 return word_obj
-            if response.status < 200 or response.status < 299: 
+            if response.status >= 300: 
                 word_obj['error'] = '404: Not Found'
                 return word_obj
             response = await response.json()
@@ -1980,17 +1980,17 @@ async def get_accent_word_definitions(word_obj, session, sem):
     accent_word_obj = {'word': accent_word}
 
     definition_functions = [
-        get_definitions,
-        get_definitions_dictionary,
-        get_definitions_datamuse,
-        get_definitions_wiktionary,
-        get_definitions_wiktionary_extra
+        (get_definitions, webster_sem),
+        (get_definitions_dictionary, dictionary_sem),
+        (get_definitions_datamuse, datamuse_sem),
+        (get_definitions_wiktionary, wiktionary_sem),
+        (get_definitions_wiktionary_extra, wiktionary_extra_sem)
     ]
 
     async with sem:
 
-        for func in definition_functions:
-            accent_word_obj = await func(accent_word_obj, session, accent_sem)
+        for func, func_sem in definition_functions:
+            accent_word_obj = await func(accent_word_obj, session, func_sem)
             if accent_word_obj.get('error') is None:
                 accent_word_obj['headWord'] = accent_word_obj['word']
                 accent_word_obj['word'] = word
@@ -2880,13 +2880,13 @@ async def get_word_objs_from_file(freq_objs):
     print(low_freq_words)
 
 
-    with open('high_freq_words_testtii.json', 'a', encoding='utf-8') as f:
+    with open('high_freq_words_test_fixed.json', 'a', encoding='utf-8') as f:
         json.dump(high_freq_words, f, ensure_ascii=False, indent=2)
 
-    with open('low_freq_words_testtii.json', 'a', encoding='utf-8') as f:
+    with open('low_freq_words_test_fixed.json', 'a', encoding='utf-8') as f:
         json.dump(low_freq_words, f, ensure_ascii=False, indent=2)
 
-    with open('missed_words_testtii.json', 'a', encoding='utf-8') as ff:
+    with open('missed_words_test_fixed.json', 'a', encoding='utf-8') as ff:
         json.dump(missed_words, ff, ensure_ascii=False, indent=2)
 
 def remove_definition_reference(definition: str):
@@ -2929,24 +2929,26 @@ async def get_word_objs_from_file_entry():
 
     with open("word_freq_test.json", "r", encoding='utf-8') as f:
         freq_objs = json.load(f)
-    freq_objs = freq_objs[18250 + 23250:]
+    low_freq = [obj for obj in freq_objs if obj['isLowFreq'] == True]
+    print(len(low_freq), 'num low freq')
+    # freq_objs = freq_objs[18250 + 23250:]
     # 18250 + 23250 : 23500
     # await get_word_objs_from_file()
     # return
-    l = 0
-    r = 250
-    end = len(freq_objs)
+    l = 24000
+    r = 24500
+    end = len(low_freq)
     print(end, 'this many')
 
     while r < end:
-        print('--Curr iter--:', '[', l, ':', r, ']')
-        await get_word_objs_from_file(freq_objs[l:r])
+        print('##############--Curr iter--:', '[', l, ':', r, ']##############')
+        await get_word_objs_from_file(low_freq[l:r])
         l = r
-        r += 250
+        r += 500
     
     if l < len(freq_objs):
-        await get_word_objs_from_file(freq_objs[l:])
-
+        await get_word_objs_from_file(low_freq[l:])
+    # 24000 : 2450
     pass
 
 async def main():

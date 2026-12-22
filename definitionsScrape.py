@@ -581,7 +581,7 @@ def remove_see_colon_webster(definition_text):
 
 async def get_definitions_dictionary(word_obj, session, sem):
     print('get_definitions_dictionary triggered')
-    url = f'https://www.dictionary.com/browse/{word_obj['word']}'
+    url = f'https://www.dictionary.com/browse/{word_obj['word']}?noredirect=true'
     # getting an issues when sylbreak during dresent in h1
     print(url)
     async with sem:
@@ -2164,7 +2164,7 @@ def get_freq(word):
             
     return float(response[0]['tags'][0][2:])
 
-async def get_freq_(word, session, sem):
+async def kidxsget_freq_(word, session, sem):
     # print(word)
     url = f'https://api.datamuse.com/words?sp={word}&md=df&max=2'
     timeout = aiohttp.ClientTimeout(total=30, connect=10)
@@ -2929,14 +2929,22 @@ async def get_word_objs_from_file_entry():
 
     with open("word_freq_test.json", "r", encoding='utf-8') as f:
         freq_objs = json.load(f)
-    low_freq = [obj for obj in freq_objs if obj['isLowFreq'] == True]
-    print(len(low_freq), 'num low freq')
+    # low_freq = [obj for obj in freq_objs if obj['isLowFreq'] == True]
+    for obj in freq_objs:
+        if obj['isLowFreq'] == True:
+            print(obj['word'])
+    return
+    # print(len(low_freq), 'num low freq')
     # freq_objs = freq_objs[18250 + 23250:]
     # 18250 + 23250 : 23500
     # await get_word_objs_from_file()
     # return
-    l = 24000
-    r = 24500
+    # current search
+    # l = 24000
+    # r = 24500
+    l = 0
+    r = 1
+    low_freq = [{}]
     end = len(low_freq)
     print(end, 'this many')
 

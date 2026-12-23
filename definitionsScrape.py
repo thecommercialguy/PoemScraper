@@ -2181,12 +2181,12 @@ async def get_freq_(word, session, sem):
                     "Accept": "application/json",
                     "Accept-Encoding": "gzip, deflate",
                 },
-                params={"sp": word, "md": "df", "max": 2}
+                params={"sp": word_normalized, "md": "df", "max": 2}
             ) as response:
-            status = response.status
-            if status < 200 or status > 299:
-                raise Exception(f'{status}: {word}')
-            response = await response.json()
+                status = response.status
+                if status < 200 or status > 299:
+                    raise Exception(f'{status}: {word}')
+                response = await response.json()
 
 
             # May do something where I check the frequency of the current and compare it to a neear head word

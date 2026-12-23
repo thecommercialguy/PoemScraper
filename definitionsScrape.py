@@ -2164,10 +2164,12 @@ def get_freq(word):
             
     return float(response[0]['tags'][0][2:])
 
-async def kidxsget_freq_(word, session, sem):
+async def get_freq_(word, session, sem):
     # print(word)
-    url = f'https://api.datamuse.com/words?sp={word}&md=df&max=2'
+    # url = f'https://api.datamuse.com/words?sp={word}&md=df&max=2'
+    url = 'https://api.datamuse.com/words'
     timeout = aiohttp.ClientTimeout(total=30, connect=10)
+    word_normalized = unicodedata.normalize("NFC", word.strip())
     async with sem:
         try:
             # async with session.get(url, headers=headers, eaders={
@@ -2178,22 +2180,32 @@ async def kidxsget_freq_(word, session, sem):
                     "User-Agent": "poemScraper/1.0 (https://github.com/williamw/poemScraper)",
                     "Accept": "application/json",
                     "Accept-Encoding": "gzip, deflate",
-                }
-                ) as response:
-                status = response.status
-                if status < 200 or status > 299:
-                   
-                    raise Exception(f'{status}: {word}')
-                response = await response.json()
+                },
+                params={"sp": word, "md": "df", "max": 2}
+            ) as response:
+            status = response.status
+            if status < 200 or status > 299:
+                raise Exception(f'{status}: {word}')
+            response = await response.json()
 
 
             # May do something where I check the frequency of the current and compare it to a neear head word
             # MAY access the [definition] if there -> def[headword] -> check "headword" frquency.... (as to ensure )
             freq = 0.0 
         
-            if len(response)==0: return freq, word
+            if len(response) == 0: return freq, word
             
-            if len(response) == 1: return float(response[0]['tags'][0][2:]), word
+            res_0 = response[0]
+            head_word = res_0.get('defHeadword')
+            tags = res_0.get('tags')
+            freq = float(tags[0][2:])
+            if not head_word:
+                return freq, word
+            
+            if head_word.lower() == word.lower():
+                return freq, word
+            
+            
 
             if word == 'forgets':
                 # print('forgets')

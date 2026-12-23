@@ -2164,6 +2164,7 @@ def get_freq(word):
             
     return float(response[0]['tags'][0][2:])
 
+
 async def get_freq_(word, session, sem):
     # print(word)
     # url = f'https://api.datamuse.com/words?sp={word}&md=df&max=2'
@@ -2201,6 +2202,9 @@ async def get_freq_(word, session, sem):
             freq = float(tags[0][2:])
             if not head_word:
                 return freq, word
+            
+            if is_ascii():
+            
             
             if head_word.lower() == word.lower():
                 return freq, word
